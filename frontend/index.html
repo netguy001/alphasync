@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaSync — Professional Trading Terminal</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- ===== AUTH OVERLAY ===== -->
+    <div id="auth-overlay" class="auth-overlay" style="display:none">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img src="/assets/logo.png" alt="Logo" height="52">
+            </div>
+            <div id="auth-tab-bar" class="auth-tabs">
+                <button class="auth-tab active" data-auth="login">Login</button>
+                <button class="auth-tab" data-auth="register">Register</button>
+            </div>
+            <form id="login-form" class="auth-form">
+                <input type="text" id="login-user" placeholder="Username" autocomplete="username" required>
+                <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required>
+                <div id="otp-section" class="otp-section" style="display:none">
+                    <div class="otp-divider"><span>Two-Factor Authentication</span></div>
+                    <input type="text" id="login-otp" placeholder="Enter 6-digit OTP" maxlength="6" pattern="[0-9]{6}"
+                        autocomplete="one-time-code" inputmode="numeric" class="otp-input">
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            <form id="register-form" class="auth-form" style="display:none">
+                <input type="text" id="reg-user" placeholder="Username" autocomplete="username" required>
+                <input type="password" id="reg-pass" placeholder="Password (min 4 chars)" autocomplete="new-password"
+                    required minlength="4">
+                <button type="submit" class="auth-btn">Create Account</button>
+            </form>
+            <!-- OTP Setup (shown after registration) -->
+            <div id="otp-setup" class="otp-setup" style="display:none">
+                <div class="otp-divider"><span>Set Up Two-Factor Auth</span></div>
+                <p class="otp-instructions">Scan this QR code with your authenticator app (Google Authenticator, Authy,
+                    etc.)</p>
+                <div id="qr-code-container" class="qr-code-container"></div>
+                <input type="text" id="setup-otp-code" placeholder="Enter 6-digit OTP to verify" maxlength="6"
+                    pattern="[0-9]{6}" autocomplete="one-time-code" inputmode="numeric" class="otp-input">
+                <button type="button" id="btn-verify-otp" class="auth-btn">Verify &amp; Continue</button>
+            </div>
+            <div id="auth-msg" class="auth-msg"></div>
+        </div>
+    </div>
+
+    <!-- ===== ORDER CONFIRMATION MODAL ===== -->
+    <div id="confirm-modal" class="modal-overlay" style="display:none">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Confirm Order</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="confirm-body">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="modal-cancel">Cancel</button>
+                <button class="btn btn-confirm" id="modal-confirm">Confirm Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DISCONNECT BANNER ===== -->
+    <div id="disconnect-banner" class="disconnect-banner" style="display:none">
+        ⚠ Connection lost — reconnecting…
+    </div>
+
+    <!-- ===== SIMPLIFIED HEADER BAR ===== -->
+    <header class="header-bar">
+        <div class="header-left">
+            <div class="logo">
+                <img src="/assets/logo.png" alt="AlphaSync" height="38">
+            </div>
+            <div class="header-portfolio">
+                <div class="portfolio-item">
+                    <span class="portfolio-label">Equity</span>
+                    <span class="portfolio-value positive" id="topbar-equity">₹10,00,000</span>
+                </div>
+                <div class="portfolio-item">
+                    <span class="portfolio-label">Day P&amp;L</span>
+                    <span class="portfolio-value" id="pnl-total">₹0.00</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-center">
+            <div id="mode-badge" class="mode-badge mode-sim" title="Execution mode">SIMULATION</div>
+            <div id="engine-status-badge" class="engine-status-pill badge-idle">● Idle</div>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-toggle-btn header-theme-btn" title="Toggle light/dark theme">🌙</button>
+            <div class="user-dropdown">
+                <button id="btn-user-menu" class="user-menu-btn" title="Account">
+                    <span class="user-avatar" id="user-avatar">U</span>
+                    <span id="user-name" class="user-name-text">User</span>
+                    <svg class="dropdown-arrow" width="10" height="6" viewBox="0 0 10 6" fill="currentColor">
+                        <path d="M1 1l4 4 4-4" />
+                    </svg>
+                </button>
+                <div id="user-menu" class="user-menu-panel" style="display:none">
+                    <div class="user-menu-header">
+                        <span class="user-menu-name" id="user-menu-name">User</span>
+                        <span class="user-menu-role">Trader</span>
+                    </div>
+                    <div class="user-menu-section">
+                        <div class="settings-group">
+                            <label class="settings-label">Capital (₹)</label>
+                            <input type="number" id="settings-capital" class="settings-input" value="1000000" min="10000" step="100000">
+                            <div class="settings-btn-row">
+                                <button id="btn-modify-capital" class="settings-action-btn">Set Capital</button>
+                                <button id="btn-reset-capital" class="settings-action-btn warn">Reset</button>
+                            </div>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Risk Limits</label>
+                            <div class="settings-row">
+                                <span>Max Exposure</span>
+                                <input type="number" id="settings-max-exposure" class="settings-input-sm" value="80" min="10" max="100"> %
+                            </div>
+                            <div class="settings-row">
+                                <span>Daily Loss Limit</span>
+                                <input type="number" id="settings-daily-loss" class="settings-input-sm" value="50000" min="1000" step="5000"> ₹
+                            </div>
+                            <button id="btn-save-risk" class="settings-action-btn">Save Limits</button>
+                        </div>
+                        <div class="settings-group">
+                            <button id="btn-export-trades" class="settings-action-btn">📥 Export Trades CSV</button>
+                            <button id="btn-export-orders" class="settings-action-btn">📥 Export Orders CSV</button>
+                        </div>
+                        <div class="settings-group">
+                            <button id="btn-reset-halt" class="settings-action-btn warn">🔓 Reset Risk Halt</button>
+                        </div>
+                    </div>
+                    <div class="user-menu-footer">
+                        <button id="btn-logout" class="logout-btn">Sign Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Always visible engine status badge -->
+        <div id="engine-badge" class="engine-badge badge-idle">Idle</div>
+        <span id="user-info" style="display:none"></span>
+        <div id="conn-badge" class="market-status connected" style="display:none">
+            <div class="status-dot"></div><span>Connected</span>
+        </div>
+    </header>
+
+    <!-- ===== LIVE TICKER TAPE ===== -->
+    <div class="ticker-tape" id="ticker-tape">
+        <div class="ticker-tape-track" id="ticker-tape-track"></div>
+    </div>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="app-layout">
+
+        <!-- TERMINAL LAYOUT -->
+        <div class="terminal-layout">
+
+            <!-- WATCHLIST (col 1) -->
+            <div class="watchlist-panel" id="watchlist-panel">
+                <div class="watchlist-header">
+                    <div class="watchlist-title">
+                        <button class="wl-toggle-btn" id="wl-toggle" title="Collapse watchlist">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </button>
+                        Watchlist <span class="wl-count" id="wl-count">20</span>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" class="search-input" id="wl-search" placeholder="Search stocks...">
+                    </div>
+                    <div class="wl-controls">
+                        <select id="wl-sort" class="wl-sort-select" title="Sort watchlist">
+                            <option value="default">Default</option>
+                            <option value="change_desc">% Change ↓</option>
+                            <option value="change_asc">% Change ↑</option>
+                            <option value="name">Name A-Z</option>
+                        </select>
+                        <select id="wl-filter" class="wl-sort-select" title="Filter">
+                            <option value="all">All</option>
+                            <option value="gainers">Gainers</option>
+                            <option value="losers">Losers</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="watchlist-list" id="watchlist"></div>
+
+            </div>
+
+            <!-- CHART (col 2 — dominant, ~65-70%) -->
+            <div class="chart-panel">
+                <!-- Chart header with integrated toolbar -->
+                <div class="chart-header">
+                    <div class="chart-header-left">
+                        <select id="symbol-select" class="tb-sel sym-sel">
+                            <option value="RELIANCE.NS">RELIANCE</option>
+                            <option value="TCS.NS">TCS</option>
+                            <option value="INFY.NS">INFY</option>
+                            <option value="HDFCBANK.NS">HDFCBANK</option>
+                            <option value="SBIN.NS">SBIN</option>
+                            <option value="ICICIBANK.NS">ICICIBANK</option>
+                            <option value="HCLTECH.NS">HCLTECH</option>
+                            <option value="AXISBANK.NS">AXISBANK</option>
+                            <option value="LT.NS">L&T</option>
+                            <option value="BAJFINANCE.NS">BAJFINANCE</option>
+                            <option value="MARUTI.NS">MARUTI</option>
+                            <option value="TATAMOTORS.NS">TATAMOTORS</option>
+                            <option value="ITC.NS">ITC</option>
+                            <option value="ADANIENT.NS">ADANIENT</option>
+                            <option value="WIPRO.NS">WIPRO</option>
+                            <option value="SUNPHARMA.NS">SUNPHARMA</option>
+                            <option value="ULTRACEMCO.NS">ULTRACEMCO</option>
+                            <option value="KOTAKBANK.NS">KOTAKBANK</option>
+                            <option value="POWERGRID.NS">POWERGRID</option>
+                            <option value="ASIANPAINT.NS">ASIANPAINT</option>
+                        </select>
+                        <div class="chart-price-block">
+                            <span class="chart-symbol" id="ch-sym">RELIANCE.NS</span>
+                            <span class="chart-price" id="ch-ltp">—</span>
+                            <span class="chart-change" id="ch-chg"></span>
+                        </div>
+                    </div>
+                    <div class="chart-header-center">
+                        <div class="tf-group" id="tf-group">
+                            <button class="tf-btn active" data-tf="1">1m</button>
+                            <button class="tf-btn" data-tf="5">5m</button>
+                            <button class="tf-btn" data-tf="15">15m</button>
+                            <button class="tf-btn" data-tf="60">1H</button>
+                            <button class="tf-btn" data-tf="D">1D</button>
+                        </div>
+                        <div class="tb-sep"></div>
+                        <div class="ch-overlays">
+                            <button class="ov-btn control-btn active" data-ov="sma" title="SMA 20/50">SMA</button>
+                            <button class="ov-btn control-btn" data-ov="ema" title="EMA 12/26">EMA</button>
+                            <button class="ov-btn control-btn" data-ov="bb" title="Bollinger Bands">BB</button>
+                            <button class="ov-btn control-btn active" data-ov="vol" title="Volume">Vol</button>
+                        </div>
+                    </div>
+                    <div class="chart-header-right">
+                        <div class="engine-controls">
+                            <select id="strategy-select" class="tb-sel">
+                                <option value="sma_crossover">SMA Crossover</option>
+                                <option value="rsi_mean_reversion">RSI Mean Reversion</option>
+                                <option value="breakout">Breakout (Donchian)</option>
+                                <option value="momentum">Momentum</option>
+                            </select>
+                            <label class="ml-chip" title="Toggle ML prediction filter">
+                                <input type="checkbox" id="ml-toggle">
+                                <span class="ml-slider"></span>
+                                <span class="ml-label">ML</span>
+                            </label>
+                            <button id="btn-start" class="tb-btn start-btn">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                    <polygon points="5,3 19,12 5,21" />
+                                </svg> Start
+                            </button>
+                            <button id="btn-stop" class="tb-btn stop-btn">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                                </svg> Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-ohlcv-bar">
+                    <div class="chart-ohlcv">
+                        <span class="ohlcv-item"><span class="ohlcv-label">O</span><span id="ch-open">—</span></span>
+                        <span class="ohlcv-item"><span class="ohlcv-label">H</span><span id="ch-high">—</span></span>
+                        <span class="ohlcv-item"><span class="ohlcv-label">L</span><span id="ch-low">—</span></span>
+                        <span class="ohlcv-item"><span class="ohlcv-label">C</span><span id="ch-close">—</span></span>
+                        <span class="ohlcv-item"><span class="ohlcv-label">V</span><span id="ch-vol">—</span></span>
+                        <span class="ohlcv-item"><span class="ohlcv-label">Sprd</span><span
+                                id="ch-spread">—</span></span>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-tools-sidebar">
+                        <button class="chart-tool-btn" id="tool-crosshair" title="Crosshair">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="2" x2="12" y2="22" />
+                                <line x1="2" y1="12" x2="22" y2="12" />
+                            </svg>
+                        </button>
+                        <button class="chart-tool-btn" id="tool-zoom-in" title="Zoom In">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                <line x1="11" y1="8" x2="11" y2="14" />
+                                <line x1="8" y1="11" x2="14" y2="11" />
+                            </svg>
+                        </button>
+                        <button class="chart-tool-btn" id="tool-zoom-out" title="Zoom Out">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                <line x1="8" y1="11" x2="14" y2="11" />
+                            </svg>
+                        </button>
+                        <button class="chart-tool-btn" id="tool-reset" title="Reset Zoom">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.07-7.07l-1.41 1.41M6.34 17.66l-1.41 1.41M17.66 17.66l-1.41-1.41M6.34 6.34L4.93 4.93" />
+                            </svg>
+                        </button>
+                        </button>
+                        <button class="chart-tool-btn" id="tool-fit" title="Fit to Screen">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                            </svg>
+                        </button>
+                        <div class="chart-tool-divider"></div>
+                        <button class="chart-tool-btn" id="tool-screenshot" title="Screenshot">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg>
+                        </button>
+                        <button class="chart-tool-btn" id="tool-fullscreen" title="Fullscreen">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="15 3 21 3 21 9" />
+                                <polyline points="9 21 3 21 3 15" />
+                                <line x1="21" y1="3" x2="14" y2="10" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="tv-chart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORDER PANEL (col 3) -->
+            <div class="order-panel">
+                <div class="risk-alert-banner" id="risk-alert-banner" style="display:none">
+                    <span class="risk-alert-icon">⚠</span>
+                    <span id="risk-alert-text">Risk Limit Breached</span>
+                </div>
+
+                <div class="order-header">
+                    <div class="order-tabs">
+                        <div class="os-tab order-tab buy active" data-side="BUY">BUY</div>
+                        <div class="os-tab order-tab sell" data-side="SELL">SELL</div>
+                    </div>
+                </div>
+
+                <div class="order-form-scroll">
+                    <div class="current-stock-info">
+                        <div class="stock-info-row">
+                            <span class="stock-info-label">Stock</span>
+                            <span class="stock-info-value" id="of-sym-display"></span>
+                        </div>
+                        <div class="stock-info-row">
+                            <span class="stock-info-label">LTP</span>
+                            <span class="stock-info-value" id="order-ltp">—</span>
+                        </div>
+                    </div>
+
+                    <div class="order-form">
+                        <input type="hidden" id="of-sym" value="RELIANCE.NS">
+
+                        <div class="form-group">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" class="form-input" id="of-qty" value="10" min="1">
+                            <div class="qty-buttons">
+                                <button class="qty-btn" data-qty="1">1</button>
+                                <button class="qty-btn" data-qty="5">5</button>
+                                <button class="qty-btn" data-qty="10">10</button>
+                                <button class="qty-btn" data-qty="25">25</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Order Type</label>
+                            <div class="order-type-buttons">
+                                <button class="order-type-btn active" data-type="MARKET">MARKET</button>
+                                <button class="order-type-btn" data-type="LIMIT">LIMIT</button>
+                            </div>
+                            <select id="of-type" style="display:none">
+                                <option value="MARKET">Market</option>
+                                <option value="LIMIT">Limit</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group of-limit" id="of-limit-row">
+                            <label class="form-label">Limit Price</label>
+                            <input type="number" class="form-input" id="of-price" step="0.05" value="0">
+                        </div>
+
+                        <div class="form-row-pair">
+                            <div class="form-group">
+                                <label class="form-label">Stop Loss %</label>
+                                <input type="number" class="form-input" id="of-sl" step="0.1" value="2.0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Target %</label>
+                                <input type="number" class="form-input" id="of-tp" step="0.1" value="4.0">
+                            </div>
+                        </div>
+
+                        <button id="btn-order" class="submit-btn buy">CONFIRM TRADE</button>
+                        <div class="ord-msg" id="ord-msg"></div>
+                    </div>
+
+                    <!-- Collapsible Advanced Settings -->
+                    <details class="advanced-section" id="advanced-section">
+                        <summary class="advanced-toggle">Advanced</summary>
+                        <div class="advanced-content">
+                            <div class="order-overview">
+                                <div class="overview-item">
+                                    <span class="overview-label">Capital</span>
+                                    <span class="overview-value" id="pnl-cap">₹10,00,000</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="overview-label">Exposure</span>
+                                    <span class="overview-value" id="exposure-val">0.0%</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="overview-label">Drawdown</span>
+                                    <span class="overview-value" id="exp-drawdown">0.0%</span>
+                                </div>
+                            </div>
+
+                            <div class="risk-metrics">
+                                <div class="risk-row">
+                                    <span class="risk-label">Exposure Limit</span>
+                                    <span class="risk-value" id="exposure-max">Max: 80%</span>
+                                </div>
+                                <div class="risk-row">
+                                    <span class="risk-label">Used Margin</span>
+                                    <span class="risk-value" id="exp-used-margin">₹0</span>
+                                </div>
+                                <div class="funds-utilization">
+                                    <div class="utilization-header">
+                                        <span class="risk-label">Exposure</span>
+                                        <span class="risk-value" id="exposure-pct-label">0%</span>
+                                    </div>
+                                    <div class="utilization-bar-bg" id="exposure-bar">
+                                        <div class="utilization-bar-fill" id="exposure-fill" style="width:0%"></div>
+                                        <div class="exposure-limit-marker" id="exposure-limit-marker" style="left:80%">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pnl-summary">
+                                <div class="risk-row">
+                                    <span class="risk-label">Realised</span>
+                                    <span class="risk-value" id="pnl-real">₹0.00</span>
+                                </div>
+                                <div class="risk-row">
+                                    <span class="risk-label">Unrealised</span>
+                                    <span class="risk-value" id="pnl-unreal">₹0.00</span>
+                                </div>
+                                <div class="risk-row">
+                                    <span class="risk-label">Trades</span>
+                                    <span class="risk-value" id="pnl-trades">0</span>
+                                </div>
+                            </div>
+
+                            <div class="strategy-stats">
+                                <div class="strategy-stats-title">Strategy</div>
+                                <div class="risk-row"><span class="risk-label">Active</span><span class="risk-value"
+                                        id="st-name">SMA Crossover</span></div>
+                                <div class="risk-row"><span class="risk-label">Ticks</span><span class="risk-value"
+                                        id="st-ticks">0</span></div>
+                                <div class="risk-row"><span class="risk-label">Signals</span><span class="risk-value"
+                                        id="st-signals">0</span></div>
+                                <div class="risk-row"><span class="risk-label">ML Filter</span><span class="risk-value"
+                                        id="st-ml">OFF</span></div>
+                                <div class="risk-row"><span class="risk-label">Win Rate</span><span class="risk-value"
+                                        id="st-wr">—</span></div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Collapsible Market Depth -->
+                    <details class="advanced-section depth-collapsible" id="depth-section">
+                        <summary class="advanced-toggle">
+                            Market Depth
+                            <span class="depth-spread-inline">Spread: <span id="depth-spread">—</span></span>
+                        </summary>
+                        <div class="advanced-content">
+                            <div class="orderbook-content" id="depth-body">
+                                <div class="orderbook-row-header">
+                                    <span class="depth-bid-col">Bid Qty</span>
+                                    <span class="depth-price-col">Price</span>
+                                    <span class="depth-ask-col">Ask Qty</span>
+                                </div>
+                                <div id="depth-rows">
+                                    <div class="depth-empty">No depth data</div>
+                                </div>
+                            </div>
+                            <div class="depth-indicator">
+                                <span class="depth-label bid" id="depth-total-bid">Bid: —</span>
+                                <div class="depth-bar-container">
+                                    <div class="depth-bar-bid" id="depth-bar-bid" style="width:50%"></div>
+                                    <div class="depth-bar-ask" id="depth-bar-ask" style="width:50%"></div>
+                                </div>
+                                <span class="depth-label ask" id="depth-total-ask">Ask: —</span>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- BOTTOM PANEL (tabbed) -->
+            <div class="bottom-panel">
+                <div class="bottom-tabs tab-bar">
+                    <div class="tab active" data-tab="positions">Positions <span class="tcnt" id="cnt-pos">0</span>
+                    </div>
+                    <div class="tab" data-tab="orders">Orders <span class="tcnt" id="cnt-orders">0</span></div>
+                    <div class="tab" data-tab="trades">History</div>
+                    <div class="tab" data-tab="performance">Performance</div>
+                    <div class="tab" data-tab="signals">Algo</div>
+                    <div class="tab-indicator"></div>
+                </div>
+                <div class="bottom-content">
+                    <div class="tab-body active" id="tab-positions">
+                        <div class="tbl-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Qty</th>
+                                        <th>Avg Entry</th>
+                                        <th>LTP</th>
+                                        <th>P&amp;L</th>
+                                        <th>% Chg</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pos-body">
+                                    <tr>
+                                        <td colspan="8" class="empty">No open positions</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-body" id="tab-orders">
+                        <div class="tbl-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Type</th>
+                                        <th>Qty</th>
+                                        <th>Price</th>
+                                        <th>Filled</th>
+                                        <th>Status</th>
+                                        <th>Strategy</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="order-body">
+                                    <tr>
+                                        <td colspan="10" class="empty">No orders yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-body" id="tab-trades">
+                        <div class="tbl-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Qty</th>
+                                        <th>Price</th>
+                                        <th>Strategy / P&amp;L</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trades-body">
+                                    <tr>
+                                        <td colspan="6" class="empty">No trades yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-body" id="tab-performance">
+                        <div class="performance-content">
+                            <div class="perf-metrics-grid">
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Win Rate</div>
+                                    <div class="perf-stat-value" id="perf-winrate">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Avg R:R</div>
+                                    <div class="perf-stat-value" id="perf-rr">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Max Drawdown</div>
+                                    <div class="perf-stat-value" id="perf-maxdd">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Profit Factor</div>
+                                    <div class="perf-stat-value" id="perf-pf">—</div>
+                                </div>
+                            </div>
+                            <div class="perf-chart-section">
+                                <div class="perf-chart-label">Equity Curve</div>
+                                <canvas id="perf-equity-chart" class="perf-canvas" width="400" height="80"></canvas>
+                            </div>
+                            <div class="perf-sparkline-section">
+                                <div class="sparkline-container">
+                                    <canvas id="equity-mini-chart" class="sparkline" width="55" height="18"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-body" id="tab-signals">
+                        <div class="tbl-scroll" id="signal-log">
+                            <div class="empty">No signals yet</div>
+                        </div>
+                    </div>
+                    <!-- Hidden datasource tab for JS compat -->
+                    <div class="tab-body" id="tab-datasource" style="display:none">
+                        <div class="tbl-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Source</th>
+                                        <th>Rows</th>
+                                        <th>Date Range</th>
+                                        <th>CSV</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="datasource-body">
+                                    <tr>
+                                        <td colspan="5" class="empty">Loading…</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="ds-mode" id="ds-mode"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden elements for JS compatibility -->
+    <div class="metrics-row" style="display:none">
+        <div class="metric-item">
+            <div class="metric-label">Ticks</div>
+            <div class="metric-value neutral" id="sb-ticks">0</div>
+        </div>
+    </div>
+    <span class="market-time" id="clock" style="display:none">--:--:--</span>
+
+    <footer class="status-bar">
+        <div class="sb-left">
+            <span class="sb-item"><span class="sb-dot"></span> <span id="sb-mode">SIM</span></span>
+            <span class="sb-sep">|</span>
+            <span class="sb-item">Orders: <span id="sb-orders">0</span></span>
+            <span class="sb-sep">|</span>
+            <span class="sb-item">User: <span id="sb-user">—</span></span>
+            <span class="sb-sep">|</span>
+            <span class="sb-item latency-indicator" id="feed-latency" title="Feed latency">
+                <span class="latency-dot"></span>
+                <span id="latency-ms">—ms</span>
+                <span class="latency-sep">|</span>
+                <span id="last-tick-time">—</span>
+            </span>
+        </div>
+        <div class="sb-right">
+            <span class="sb-item">AlphaSync Terminal</span>
+            <span class="sb-sep">|</span>
+            <span class="sb-item">Multi-User Trading Simulator</span>
+        </div>
+    </footer>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

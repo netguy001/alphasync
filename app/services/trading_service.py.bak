@@ -1,0 +1,360 @@
+"""
+app/services/trading_service.py
+================================
+Per-user trading operations — order placement, position tracking, SL/TP.
+
+All trades go through SimulatedBroker (local execution) regardless of
+data source mode (SIM vs LIVE_DATA).
+"""
+
+import logging
+import uuid
+from datetime import datetime, timezone
+from typing import Optional
+
+from app.models.base import db
+from app.models.account import Account
+from app.models.order import Order
+from app.models.trade import Trade
+from app.models.risk_profile import RiskProfile
+
+logger = logging.getLogger(__name__)
+
+
+class TradingService:
+    """Per-user trading operations — always executed locally."""
+
+    # ── Order placement ──────────────────────────────────────
+
+    @staticmethod
+    def place_order(
+        account_id: str,
+        symbol: str,
+        side: str,
+        qty: int,
+        price: float,
+        order_type: str = "MARKET",
+        stop_loss: float = 0.0,
+        take_profit: float = 0.0,
+        strategy: str = "manual",
+        algo_run_id: str = None,
+    ) -> dict:
+        """Place a trading order for a user's account.
+
+        Validates against risk limits before submitting.
+        Execution is always local via SimulatedBroker.
+        """
+        account = Account.query.get(account_id)
+        if not account:
+            return {"error": "Account not found"}
+
+        # ── Risk checks ──
+        risk_check = TradingService._check_risk_limits(
+            account, symbol, side, qty, price
+        )
+        if risk_check:
+            return {"error": risk_check}
+
+        # ── Compute SL/TP if not provided ──
+        if stop_loss <= 0:
+            from app.config import DEFAULT_STOP_LOSS_PCT
+
+            if side.upper() == "BUY":
+                stop_loss = round(price * (1 - DEFAULT_STOP_LOSS_PCT / 100), 2)
+            else:
+                stop_loss = round(price * (1 + DEFAULT_STOP_LOSS_PCT / 100), 2)
+
+        if take_profit <= 0:
+            from app.config import DEFAULT_TAKE_PROFIT_PCT
+
+            if side.upper() == "BUY":
+                take_profit = round(price * (1 + DEFAULT_TAKE_PROFIT_PCT / 100), 2)
+            else:
+                take_profit = round(price * (1 - DEFAULT_TAKE_PROFIT_PCT / 100), 2)
+
+        # ── Create order ──
+        order = Order(
+            account_id=account_id,
+            symbol=symbol,
+            side=side.upper(),
+            qty=qty,
+            price=price,
+            order_type=order_type,
+            strategy=strategy,
+            algo_run_id=algo_run_id,
+            stop_loss=stop_loss,
+            take_profit=take_profit,
+        )
+        db.session.add(order)
+        db.session.commit()
+
+        logger.info(
+            "Order created: %s %s %s qty=%d @ %.2f (acct=%s)",
+            order.id[:8],
+            side,
+            symbol,
+            qty,
+            price,
+            account_id[:8],
+        )
+        return {"order": order.to_dict()}
+
+    # ── Order status updates ─────────────────────────────────
+
+    @staticmethod
+    def update_order_status(
+        order_id: str,
+        new_status: str,
+        filled_qty: int = 0,
+        avg_price: float = 0.0,
+    ) -> Optional[dict]:
+        """Update order status and create trade record on fill."""
+        order = Order.query.get(order_id)
+        if not order:
+            return None
+
+        valid_transitions = {
+            "NEW": {"ACK", "REJECTED", "CANCELLED"},
+            "ACK": {"PARTIAL", "FILLED", "CANCELLED", "REJECTED"},
+            "PARTIAL": {"PARTIAL", "FILLED", "CANCELLED"},
+        }
+        allowed = valid_transitions.get(order.status, set())
+        if new_status not in allowed:
+            logger.warning(
+                "Invalid transition %s → %s for order %s",
+                order.status,
+                new_status,
+                order_id[:8],
+            )
+            return None
+
+        order.status = new_status
+        if filled_qty > 0:
+            order.filled_qty = filled_qty
+        if avg_price > 0:
+            order.avg_price = avg_price
+
+        # Create trade record on fill
+        if new_status in ("FILLED", "PARTIAL"):
+            pnl = TradingService._compute_fill_pnl(order)
+            trade = Trade(
+                order_id=order.id,
+                account_id=order.account_id,
+                symbol=order.symbol,
+                side=order.side,
+                qty=filled_qty or order.qty,
+                price=avg_price or order.price,
+                pnl=pnl,
+                strategy=order.strategy,
+                algo_run_id=order.algo_run_id,
+            )
+            db.session.add(trade)
+
+            # Update account capital
+            account = Account.query.get(order.account_id)
+            if account:
+                account.realised_pnl += pnl
+                if order.side == "BUY":
+                    cost = (avg_price or order.price) * (filled_qty or order.qty)
+                    account.available_capital -= cost
+                else:
+                    proceeds = (avg_price or order.price) * (filled_qty or order.qty)
+                    account.available_capital += proceeds
+
+        db.session.commit()
+        return order.to_dict()
+
+    # ── SL/TP enforcement ────────────────────────────────────
+
+    @staticmethod
+    def check_sl_tp_for_account(account_id: str, current_prices: dict) -> list[dict]:
+        """Check all open positions against SL/TP for an account.
+
+        Returns list of auto-close orders created.
+        """
+        # Find filled orders with active SL/TP
+        active_orders = Order.query.filter(
+            Order.account_id == account_id,
+            Order.status == "FILLED",
+            Order.stop_loss > 0,
+        ).all()
+
+        if not active_orders:
+            return []
+
+        # Group by symbol — use most recent order's SL/TP
+        symbol_refs = {}
+        for o in active_orders:
+            existing = symbol_refs.get(o.symbol)
+            if not existing or (
+                o.updated_at
+                and existing.updated_at
+                and o.updated_at > existing.updated_at
+            ):
+                symbol_refs[o.symbol] = o
+
+        closing_orders = []
+        for sym, ref_order in symbol_refs.items():
+            price = current_prices.get(sym)
+            if price is None:
+                continue
+
+            sl = ref_order.stop_loss
+            tp = ref_order.take_profit
+            side = ref_order.side
+            hit = None
+
+            if side == "BUY":
+                if sl > 0 and price <= sl:
+                    hit = "SL"
+                elif tp > 0 and price >= tp:
+                    hit = "TP"
+            elif side == "SELL":
+                if sl > 0 and price >= sl:
+                    hit = "SL"
+                elif tp > 0 and price <= tp:
+                    hit = "TP"
+
+            if hit:
+                close_side = "SELL" if side == "BUY" else "BUY"
+                result = TradingService.place_order(
+                    account_id=account_id,
+                    symbol=sym,
+                    side=close_side,
+                    qty=ref_order.qty,
+                    price=price,
+                    strategy=f"auto_{hit.lower()}_exit",
+                    stop_loss=0,
+                    take_profit=0,
+                )
+                if "order" in result:
+                    closing_orders.append(result["order"])
+                    logger.info(
+                        "%s HIT for %s @ %.2f (SL=%.2f TP=%.2f) — auto close",
+                        hit,
+                        sym,
+                        price,
+                        sl,
+                        tp,
+                    )
+                    # Clear the SL/TP on the original order
+                    ref_order.stop_loss = 0
+                    ref_order.take_profit = 0
+                    db.session.commit()
+
+        return closing_orders
+
+    # ── Queries ──────────────────────────────────────────────
+
+    @staticmethod
+    def get_orders(account_id: str, limit: int = 50, offset: int = 0) -> list[dict]:
+        orders = (
+            Order.query.filter_by(account_id=account_id)
+            .order_by(Order.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+        return [o.to_dict() for o in orders]
+
+    @staticmethod
+    def get_trades(account_id: str, limit: int = 100) -> list[dict]:
+        trades = (
+            Trade.query.filter_by(account_id=account_id)
+            .order_by(Trade.timestamp.desc())
+            .limit(limit)
+            .all()
+        )
+        return [t.to_dict() for t in trades]
+
+    @staticmethod
+    def get_open_orders(account_id: str) -> list[dict]:
+        orders = Order.query.filter(
+            Order.account_id == account_id,
+            Order.status.in_(["NEW", "ACK", "PARTIAL"]),
+        ).all()
+        return [o.to_dict() for o in orders]
+
+    @staticmethod
+    def cancel_order(order_id: str, account_id: str) -> dict:
+        """Cancel an open order — verifies account ownership."""
+        order = Order.query.get(order_id)
+        if not order:
+            return {"error": "Order not found"}
+        if order.account_id != account_id:
+            return {"error": "Unauthorized"}
+        if order.status not in ("NEW", "ACK", "PARTIAL"):
+            return {"error": f"Cannot cancel order in {order.status} status"}
+
+        order.status = "CANCELLED"
+        db.session.commit()
+        return {"status": "cancelled", "order": order.to_dict()}
+
+    # ── Internal helpers ─────────────────────────────────────
+
+    @staticmethod
+    def _check_risk_limits(
+        account: Account, symbol: str, side: str, qty: int, price: float
+    ) -> Optional[str]:
+        """Validate order against account risk limits.
+
+        Returns error string or None if OK.
+        """
+        if account.daily_loss_halted:
+            return "Trading halted — daily loss limit breached"
+
+        profile = RiskProfile.query.filter_by(account_id=account.id).first()
+        if profile and profile.is_halted:
+            return f"Trading halted — {profile.halt_reason or 'risk breach'}"
+
+        order_value = qty * price
+        if account.available_capital < order_value and side.upper() == "BUY":
+            return f"Insufficient capital (need ₹{order_value:,.0f}, have ₹{account.available_capital:,.0f})"
+
+        if profile:
+            if qty > profile.max_qty_per_order:
+                return f"Qty {qty} exceeds max {profile.max_qty_per_order} per order"
+
+            # Check exposure
+            if account.initial_capital > 0:
+                used = account.initial_capital - account.available_capital
+                new_exposure_pct = (
+                    (used + order_value) / account.initial_capital
+                ) * 100
+                if new_exposure_pct > profile.max_exposure_pct:
+                    return f"Exposure {new_exposure_pct:.1f}% would exceed limit {profile.max_exposure_pct}%"
+
+        return None
+
+    @staticmethod
+    def _compute_fill_pnl(order: Order) -> float:
+        """Compute realised PnL for a fill.
+
+        Simplified: checks against previous opposite-side fills
+        for the same symbol in the same account.
+        """
+        # Find the most recent opposite-side fill
+        opposite_side = "SELL" if order.side == "BUY" else "BUY"
+        prev_trade = (
+            Trade.query.filter_by(
+                account_id=order.account_id,
+                symbol=order.symbol,
+                side=opposite_side,
+            )
+            .order_by(Trade.timestamp.desc())
+            .first()
+        )
+
+        if not prev_trade:
+            return 0.0
+
+        # PnL = (exit_price - entry_price) * qty for BUY→SELL
+        fill_price = order.avg_price or order.price
+        if order.side == "SELL":
+            # Closing a long: PnL = (sell - avg_buy) * qty
+            entry_price = prev_trade.price
+            return round((fill_price - entry_price) * order.qty, 2)
+        else:
+            # Closing a short: PnL = (avg_sell - buy) * qty
+            entry_price = prev_trade.price
+            return round((entry_price - fill_price) * order.qty, 2)

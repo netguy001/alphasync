@@ -1,0 +1,127 @@
+"""
+app/services/user_service.py
+=============================
+User registration, authentication, and profile management.
+"""
+
+import hashlib
+import logging
+import uuid
+from typing import Optional
+
+from app.models.base import db
+from app.models.user import User
+from app.models.account import Account, DEFAULT_CAPITAL
+from app.models.risk_profile import RiskProfile
+
+logger = logging.getLogger(__name__)
+
+
+class UserService:
+    """Handles user CRUD, authentication, and account provisioning."""
+
+    # ── Registration ─────────────────────────────────────────
+
+    @staticmethod
+    def register(username: str, password: str, email: str = None) -> dict:
+        """Register a new user and create their default trading account.
+
+        Returns dict with user info or error.
+        """
+        username = username.strip().lower()
+        if len(username) < 2:
+            return {"error": "Username must be at least 2 characters"}
+        if len(password) < 4:
+            return {"error": "Password must be at least 4 characters"}
+
+        existing = User.query.filter_by(username=username).first()
+        if existing:
+            return {"error": "Username already taken"}
+
+        user_id = str(uuid.uuid4())
+        pw_hash = UserService._hash_password(password)
+
+        user = User(
+            id=user_id,
+            username=username,
+            password_hash=pw_hash,
+            email=email,
+        )
+        db.session.add(user)
+
+        # Create default SIM account with ₹10,00,000
+        account = Account(
+            user_id=user_id,
+            label="default",
+            mode="SIM",
+            initial_capital=DEFAULT_CAPITAL,
+            available_capital=DEFAULT_CAPITAL,
+        )
+        db.session.add(account)
+
+        # Create default risk profile
+        risk_profile = RiskProfile(account_id=account.id)
+        db.session.add(risk_profile)
+
+        db.session.commit()
+
+        logger.info("User registered: %s (account=%s)", username, account.id[:8])
+        return {
+            "user": user.to_dict(),
+            "account": account.to_dict(),
+        }
+
+    # ── Authentication ───────────────────────────────────────
+
+    @staticmethod
+    def login(username: str, password: str) -> dict:
+        """Authenticate user. Returns user + account info or error."""
+        username = username.strip().lower()
+        user = User.query.filter_by(username=username, is_active=True).first()
+        if not user:
+            return {"error": "Invalid credentials"}
+
+        pw_hash = UserService._hash_password(password)
+        if user.password_hash != pw_hash:
+            return {"error": "Invalid credentials"}
+
+        # Get default account
+        account = Account.query.filter_by(user_id=user.id, label="default").first()
+
+        result = {"user": user.to_dict()}
+        if account:
+            result["account"] = account.to_dict()
+        return result
+
+    # ── Guest access ─────────────────────────────────────────
+
+    @staticmethod
+    def get_or_create_guest() -> dict:
+        """Get or create the guest user for demo access."""
+        guest = User.query.filter_by(username="guest").first()
+        if guest:
+            account = Account.query.filter_by(user_id=guest.id, label="default").first()
+            return {
+                "user": guest.to_dict(),
+                "account": account.to_dict() if account else None,
+            }
+
+        # Create guest
+        return UserService.register("guest", "guest", email=None)
+
+    # ── Lookup ───────────────────────────────────────────────
+
+    @staticmethod
+    def get_user(user_id: str) -> Optional[User]:
+        return User.query.get(user_id)
+
+    @staticmethod
+    def get_user_by_username(username: str) -> Optional[User]:
+        return User.query.filter_by(username=username.strip().lower()).first()
+
+    # ── Password hashing ─────────────────────────────────────
+
+    @staticmethod
+    def _hash_password(password: str) -> str:
+        """Simple SHA-256 hash. For production use bcrypt/argon2."""
+        return hashlib.sha256(password.encode()).hexdigest()
