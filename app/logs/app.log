@@ -13066,3 +13066,295 @@ TypeError: TradingService.get_orders() got an unexpected keyword argument 'statu
 2026-02-18 09:44:41,020 [INFO] app.main: Global error handlers + request logging registered
 2026-02-18 09:44:41,107 [INFO] app.ws.socket_server: WebSocket client connected
 2026-02-18 10:01:50,940 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:23:43,812 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 10:23:46,150 [INFO] app.db.storage: Database tables initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 10:23:46,150 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 10:23:46,150 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 10:23:46,150 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 10:23:46,150 [INFO] __main__: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 10:23:46,150 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 10:23:46,150 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:23:46,150 [INFO] __main__: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 10:23:46,150 [INFO] __main__: TradingService initialised (broker + socketio wired)
+2026-02-18 10:23:46,150 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 10:23:46,150 [INFO] __main__: TradingContext factory initialised
+2026-02-18 10:23:46,150 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 10:23:46,150 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 10:23:46,150 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 10:23:46,150 [INFO] __main__: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 10:23:46,164 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 10:23:46,164 [INFO] __main__: Global error handlers + request logging registered
+2026-02-18 10:23:46,164 [INFO] app.broker.simulated_broker: Simulated broker started
+2026-02-18 10:23:46,164 [INFO] app.core.state_manager: EngineStateManager -> RUNNING
+2026-02-18 10:23:46,164 [INFO] app.core.event_bus: EventBus resumed
+2026-02-18 10:23:46,475 [INFO] app.data_feed.demo_feed: DemoDataFeed connected -- symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:23:46,480 [INFO] app.broker.simulated_broker: SimulatedBroker connected
+2026-02-18 10:23:46,480 [INFO] app.core.engine: TradingEngine started
+2026-02-18 10:23:46,480 [INFO] __main__: Starting server on 0.0.0.0:5005  ML=False  EventBus=active
+2026-02-18 10:23:46,480 [WARNING] app.data_feed.demo_feed: DemoDataFeed already connected
+2026-02-18 10:23:46,480 [INFO] __main__: Tick loop started for ['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:23:47,800 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 10:23:47,800 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 10:23:47,800 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 10:23:47,800 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 10:23:47,800 [INFO] app.main: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 10:23:47,800 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 10:23:47,800 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:23:47,800 [INFO] app.main: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 10:23:47,800 [INFO] app.main: TradingService initialised (broker + socketio wired)
+2026-02-18 10:23:47,800 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 10:23:47,800 [INFO] app.main: TradingContext factory initialised
+2026-02-18 10:23:47,800 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 10:23:47,800 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 10:23:47,800 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 10:23:47,800 [INFO] app.main: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 10:23:47,833 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 10:23:47,833 [INFO] app.main: Global error handlers + request logging registered
+2026-02-18 10:23:48,000 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 10:24:32,827 [INFO] app.services.trading_service: Order created: 11bd3ced BUY RELIANCE.NS qty=100 @ 1468.70 SL=1439.33 TP=1527.45 (acct=a3d21119)
+2026-02-18 10:24:32,834 [INFO] app.services.trading_service: SL child created for parent 11bd3ced: trigger=1439.33 qty=100
+2026-02-18 10:24:32,834 [INFO] app.services.trading_service: TP child created for parent 11bd3ced: trigger=1527.45 qty=100
+2026-02-18 10:24:32,841 [INFO] app.services.trading_service: Order 11bd3ced: -> FILLED filled=100 avg=1469.44
+2026-02-18 10:24:45,841 [INFO] app.services.trading_service: Cancelled sibling 25b1a684 [TP] (parent 11bd3ced) -- OCO trigger
+2026-02-18 10:24:45,841 [INFO] app.services.trading_service: Order 0b116cde: -> FILLED filled=100 avg=1423.46
+2026-02-18 10:24:45,841 [INFO] app.services.trading_service: SL TRIGGERED: child 0b116cde for RELIANCE.NS @ 1423.46 (trigger=1439.33)
+2026-02-18 10:24:58,132 [INFO] app.services.trading_service: Order created: eec5e0d6 BUY RELIANCE.NS qty=100 @ 1425.15 SL=1396.65 TP=1482.16 (acct=a3d21119)
+2026-02-18 10:24:58,135 [INFO] app.services.trading_service: SL child created for parent eec5e0d6: trigger=1396.65 qty=100
+2026-02-18 10:24:58,135 [INFO] app.services.trading_service: TP child created for parent eec5e0d6: trigger=1482.16 qty=100
+2026-02-18 10:24:58,141 [INFO] app.services.trading_service: Order eec5e0d6: -> FILLED filled=100 avg=1425.86
+2026-02-18 10:25:07,899 [INFO] app.services.trading_service: Cancelled sibling 536f1c24 [SL] (parent eec5e0d6) -- OCO trigger
+2026-02-18 10:25:07,907 [INFO] app.services.trading_service: Order 185f308e: -> FILLED filled=100 avg=1499.23
+2026-02-18 10:25:07,907 [INFO] app.services.trading_service: TP TRIGGERED: child 185f308e for RELIANCE.NS @ 1499.23 (trigger=1482.16)
+2026-02-18 10:25:49,873 [INFO] app.services.trading_service: Order created: 804d48e7 BUY RELIANCE.NS qty=100 @ 1497.94 SL=1467.98 TP=1572.84 (acct=a3d21119)
+2026-02-18 10:25:49,877 [INFO] app.services.trading_service: SL child created for parent 804d48e7: trigger=1467.98 qty=100
+2026-02-18 10:25:49,877 [INFO] app.services.trading_service: TP child created for parent 804d48e7: trigger=1572.84 qty=100
+2026-02-18 10:25:49,881 [INFO] app.services.trading_service: Order 804d48e7: -> FILLED filled=100 avg=1498.69
+2026-02-18 10:25:55,048 [INFO] app.services.trading_service: Cancelled sibling e569d412 [TP] (parent 804d48e7) -- OCO trigger
+2026-02-18 10:25:55,048 [INFO] app.services.trading_service: Order 32a08382: -> FILLED filled=100 avg=1436.69
+2026-02-18 10:25:55,048 [INFO] app.services.trading_service: SL TRIGGERED: child 32a08382 for RELIANCE.NS @ 1436.69 (trigger=1467.98)
+2026-02-18 10:26:03,256 [INFO] app.services.trading_service: Order created: f6a9aecd SELL RELIANCE.NS qty=100 @ 1452.87 SL=1481.93 TP=1380.23 (acct=a3d21119)
+2026-02-18 10:26:03,260 [INFO] app.services.trading_service: SL child created for parent f6a9aecd: trigger=1481.93 qty=100
+2026-02-18 10:26:03,260 [INFO] app.services.trading_service: TP child created for parent f6a9aecd: trigger=1380.23 qty=100
+2026-02-18 10:26:03,264 [INFO] app.services.trading_service: Order f6a9aecd: -> FILLED filled=100 avg=1452.15
+2026-02-18 10:26:04,923 [INFO] app.services.trading_service: Cancelled sibling 3ceae6e2 [TP] (parent f6a9aecd) -- OCO trigger
+2026-02-18 10:26:04,923 [INFO] app.services.trading_service: Order df6ac7ae: -> FILLED filled=100 avg=1482.48
+2026-02-18 10:26:04,923 [INFO] app.services.trading_service: SL TRIGGERED: child df6ac7ae for RELIANCE.NS @ 1482.48 (trigger=1481.93)
+2026-02-18 10:26:27,859 [INFO] app.services.trading_service: Order created: 71be2c6d SELL RELIANCE.NS qty=100 @ 1466.77 SL=1496.10 TP=1393.43 (acct=a3d21119)
+2026-02-18 10:26:27,859 [INFO] app.services.trading_service: SL child created for parent 71be2c6d: trigger=1496.10 qty=100
+2026-02-18 10:26:27,859 [INFO] app.services.trading_service: TP child created for parent 71be2c6d: trigger=1393.43 qty=100
+2026-02-18 10:26:27,867 [INFO] app.services.trading_service: Order 71be2c6d: -> FILLED filled=100 avg=1466.03
+2026-02-18 10:26:36,664 [INFO] app.services.trading_service: Cancelled sibling a2045fdf [TP] (parent 71be2c6d) -- OCO trigger
+2026-02-18 10:26:36,673 [INFO] app.services.trading_service: Order 1d4358de: -> FILLED filled=100 avg=1520.10
+2026-02-18 10:26:36,673 [INFO] app.services.trading_service: SL TRIGGERED: child 1d4358de for RELIANCE.NS @ 1520.10 (trigger=1496.10)
+2026-02-18 10:28:03,405 [INFO] app.ws.socket_server: Control event: start  payload={'action': 'start', 'strategy': 'sma_crossover'}
+2026-02-18 10:28:03,405 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 10:28:03,405 [INFO] app.engine_controller: EngineController -> RUNNING  (engine.start)
+2026-02-18 10:28:03,405 [INFO] app.strategy.engine: Strategy engine started (sma_crossover)
+2026-02-18 10:28:09,790 [INFO] app.ws.socket_server: Control event: stop  payload={'action': 'stop'}
+2026-02-18 10:28:09,790 [INFO] app.engine_controller: EngineController -> STOPPED  (engine.stop)
+2026-02-18 10:28:09,790 [INFO] app.strategy.engine: Strategy engine stopped
+2026-02-18 10:28:16,996 [INFO] app.services.trading_service: Order created: f6bab977 BUY RELIANCE.NS qty=100 @ 1273.12 SL=1247.65 TP=1336.77 (acct=a3d21119)
+2026-02-18 10:28:16,999 [INFO] app.services.trading_service: SL child created for parent f6bab977: trigger=1247.65 qty=100
+2026-02-18 10:28:16,999 [INFO] app.services.trading_service: TP child created for parent f6bab977: trigger=1336.77 qty=100
+2026-02-18 10:28:17,007 [INFO] app.services.trading_service: Order f6bab977: -> FILLED filled=100 avg=1273.75
+2026-02-18 10:28:19,713 [INFO] app.services.trading_service: Cancelled sibling 482d887d [TP] (parent f6bab977) -- OCO trigger
+2026-02-18 10:28:19,721 [INFO] app.services.trading_service: Order 67cf5506: -> FILLED filled=100 avg=1229.94
+2026-02-18 10:28:19,721 [INFO] app.services.trading_service: SL TRIGGERED: child 67cf5506 for RELIANCE.NS @ 1229.94 (trigger=1247.65)
+2026-02-18 10:29:32,095 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:29:33,262 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 10:31:49,005 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:31:50,147 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 10:33:43,186 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:35:38,199 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 10:35:38,762 [INFO] app.db.storage: Database tables initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 10:35:38,762 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 10:35:38,762 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 10:35:38,778 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 10:35:38,778 [INFO] __main__: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 10:35:38,778 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 10:35:38,778 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:35:38,778 [INFO] __main__: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 10:35:38,778 [INFO] __main__: TradingService initialised (broker + socketio wired)
+2026-02-18 10:35:38,778 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 10:35:38,778 [INFO] __main__: TradingContext factory initialised
+2026-02-18 10:35:38,778 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 10:35:38,778 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 10:35:38,778 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 10:35:38,778 [INFO] __main__: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 10:35:38,778 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 10:35:38,793 [INFO] __main__: Global error handlers + request logging registered
+2026-02-18 10:35:38,793 [INFO] app.broker.simulated_broker: Simulated broker started
+2026-02-18 10:35:38,793 [INFO] app.core.state_manager: EngineStateManager -> RUNNING
+2026-02-18 10:35:38,793 [INFO] app.core.event_bus: EventBus resumed
+2026-02-18 10:35:38,871 [INFO] app.data_feed.demo_feed: DemoDataFeed connected -- symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:35:38,871 [INFO] app.broker.simulated_broker: SimulatedBroker connected
+2026-02-18 10:35:38,871 [INFO] app.core.engine: TradingEngine started
+2026-02-18 10:35:38,871 [INFO] __main__: Starting server on 0.0.0.0:5005  ML=False  EventBus=active
+2026-02-18 10:35:38,871 [WARNING] app.data_feed.demo_feed: DemoDataFeed already connected
+2026-02-18 10:35:38,871 [INFO] __main__: Tick loop started for ['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:35:39,687 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 10:35:39,702 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 10:35:39,702 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 10:35:39,702 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 10:35:39,702 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 10:35:39,702 [INFO] app.main: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 10:35:39,702 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 10:35:39,702 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 10:35:39,702 [INFO] app.main: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 10:35:39,702 [INFO] app.main: TradingService initialised (broker + socketio wired)
+2026-02-18 10:35:39,702 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 10:35:39,702 [INFO] app.main: TradingContext factory initialised
+2026-02-18 10:35:39,702 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 10:35:39,702 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 10:35:39,702 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 10:35:39,702 [INFO] app.main: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 10:35:39,718 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 10:35:39,718 [INFO] app.main: Global error handlers + request logging registered
+2026-02-18 10:35:43,083 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:35:43,902 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 10:35:51,862 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:35:52,529 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 10:35:52,960 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 10:35:54,256 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:11:03,740 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:11:10,292 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:11:10,807 [INFO] app.db.storage: Database tables initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:11:10,807 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 11:11:10,807 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 11:11:10,807 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 11:11:10,807 [INFO] __main__: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 11:11:10,807 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 11:11:10,807 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:11:10,807 [INFO] __main__: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 11:11:10,807 [INFO] __main__: TradingService initialised (broker + socketio wired)
+2026-02-18 11:11:10,807 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 11:11:10,823 [INFO] __main__: TradingContext factory initialised
+2026-02-18 11:11:10,823 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 11:11:10,823 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 11:11:10,823 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 11:11:10,823 [INFO] __main__: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 11:11:10,823 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 11:11:10,823 [INFO] __main__: Global error handlers + request logging registered
+2026-02-18 11:11:10,823 [INFO] app.broker.simulated_broker: Simulated broker started
+2026-02-18 11:11:10,823 [INFO] app.core.state_manager: EngineStateManager -> RUNNING
+2026-02-18 11:11:10,823 [INFO] app.core.event_bus: EventBus resumed
+2026-02-18 11:11:10,885 [INFO] app.data_feed.demo_feed: DemoDataFeed connected -- symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:11:10,885 [INFO] app.broker.simulated_broker: SimulatedBroker connected
+2026-02-18 11:11:10,885 [INFO] app.core.engine: TradingEngine started
+2026-02-18 11:11:10,885 [INFO] __main__: Starting server on 0.0.0.0:5005  ML=False  EventBus=active
+2026-02-18 11:11:10,901 [WARNING] app.data_feed.demo_feed: DemoDataFeed already connected
+2026-02-18 11:11:10,901 [INFO] __main__: Tick loop started for ['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:11:10,932 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:11:10,932 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 11:11:10,932 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 11:11:10,932 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 11:11:10,932 [INFO] app.main: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 11:11:10,932 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 11:11:10,932 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:11:10,932 [INFO] app.main: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 11:11:10,932 [INFO] app.main: TradingService initialised (broker + socketio wired)
+2026-02-18 11:11:10,932 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 11:11:10,932 [INFO] app.main: TradingContext factory initialised
+2026-02-18 11:11:10,932 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 11:11:10,932 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 11:11:10,932 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 11:11:10,932 [INFO] app.main: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 11:11:10,948 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 11:11:10,948 [INFO] app.main: Global error handlers + request logging registered
+2026-02-18 11:11:11,182 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:11:16,886 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:11:17,622 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:16:08,855 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:16:11,637 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:16:12,185 [INFO] app.db.storage: Database tables initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:16:12,185 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 11:16:12,185 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 11:16:12,185 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 11:16:12,185 [INFO] __main__: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 11:16:12,185 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 11:16:12,185 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:12,185 [INFO] __main__: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 11:16:12,185 [INFO] __main__: TradingService initialised (broker + socketio wired)
+2026-02-18 11:16:12,185 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 11:16:12,185 [INFO] __main__: TradingContext factory initialised
+2026-02-18 11:16:12,185 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 11:16:12,185 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 11:16:12,185 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 11:16:12,185 [INFO] __main__: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 11:16:12,201 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 11:16:12,201 [INFO] __main__: Global error handlers + request logging registered
+2026-02-18 11:16:12,201 [INFO] app.broker.simulated_broker: Simulated broker started
+2026-02-18 11:16:12,201 [INFO] app.core.state_manager: EngineStateManager -> RUNNING
+2026-02-18 11:16:12,201 [INFO] app.core.event_bus: EventBus resumed
+2026-02-18 11:16:12,264 [INFO] app.data_feed.demo_feed: DemoDataFeed connected -- symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:12,264 [INFO] app.broker.simulated_broker: SimulatedBroker connected
+2026-02-18 11:16:12,264 [INFO] app.core.engine: TradingEngine started
+2026-02-18 11:16:12,264 [INFO] __main__: Starting server on 0.0.0.0:5005  ML=False  EventBus=active
+2026-02-18 11:16:12,264 [WARNING] app.data_feed.demo_feed: DemoDataFeed already connected
+2026-02-18 11:16:12,264 [INFO] __main__: Tick loop started for ['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:12,686 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:16:12,733 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:16:12,749 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 11:16:12,749 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 11:16:12,749 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 11:16:12,749 [INFO] app.main: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 11:16:12,749 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 11:16:12,749 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:12,749 [INFO] app.main: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 11:16:12,749 [INFO] app.main: TradingService initialised (broker + socketio wired)
+2026-02-18 11:16:12,749 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 11:16:12,749 [INFO] app.main: TradingContext factory initialised
+2026-02-18 11:16:12,749 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 11:16:12,749 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 11:16:12,749 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 11:16:12,749 [INFO] app.main: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 11:16:12,749 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 11:16:12,749 [INFO] app.main: Global error handlers + request logging registered
+2026-02-18 11:16:19,623 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:16:20,207 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:16:29,624 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:16:44,906 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:16:45,438 [INFO] app.db.storage: Database tables initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:16:45,438 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 11:16:45,438 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 11:16:45,438 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 11:16:45,438 [INFO] __main__: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 11:16:45,438 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 11:16:45,438 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:45,438 [INFO] __main__: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 11:16:45,438 [INFO] __main__: TradingService initialised (broker + socketio wired)
+2026-02-18 11:16:45,438 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 11:16:45,438 [INFO] __main__: TradingContext factory initialised
+2026-02-18 11:16:45,438 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 11:16:45,438 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 11:16:45,438 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 11:16:45,438 [INFO] __main__: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 11:16:45,454 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 11:16:45,454 [INFO] __main__: Global error handlers + request logging registered
+2026-02-18 11:16:45,454 [INFO] app.broker.simulated_broker: Simulated broker started
+2026-02-18 11:16:45,454 [INFO] app.core.state_manager: EngineStateManager -> RUNNING
+2026-02-18 11:16:45,454 [INFO] app.core.event_bus: EventBus resumed
+2026-02-18 11:16:45,516 [INFO] app.data_feed.demo_feed: DemoDataFeed connected -- symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:45,516 [INFO] app.broker.simulated_broker: SimulatedBroker connected
+2026-02-18 11:16:45,516 [INFO] app.core.engine: TradingEngine started
+2026-02-18 11:16:45,516 [INFO] __main__: Starting server on 0.0.0.0:5005  ML=False  EventBus=active
+2026-02-18 11:16:45,516 [WARNING] app.data_feed.demo_feed: DemoDataFeed already connected
+2026-02-18 11:16:45,516 [INFO] __main__: Tick loop started for ['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:53,632 [INFO] app.models.base: SQLAlchemy models initialised at C:\Users\megan\OneDrive\Desktop\office wrks\algo_demo_india\data\algo_demo.db
+2026-02-18 11:16:53,639 [INFO] app.engine_controller: EngineController: restored STOPPED state from DB
+2026-02-18 11:16:53,639 [INFO] app.strategy.engine: Strategy set to sma_crossover
+2026-02-18 11:16:53,640 [INFO] app.data_feed.provider: Creating YahooProvider for mode=demo
+2026-02-18 11:16:53,640 [INFO] app.main: Market data: FallbackManager active  mode=SIMULATION  provider=SimulationProvider
+2026-02-18 11:16:53,640 [INFO] app.risk.risk_manager: RiskManager: background monitor started (interval=1.0s)
+2026-02-18 11:16:53,640 [INFO] app.core.engine: TradingEngine initialised — mode=demo, symbols=['RELIANCE.NS', 'TCS.NS', 'INFY.NS', 'HDFCBANK.NS', 'SBIN.NS', 'ICICIBANK.NS', 'HCLTECH.NS', 'AXISBANK.NS', 'LT.NS', 'BAJFINANCE.NS', 'MARUTI.NS', 'TATAMOTORS.NS', 'ITC.NS', 'ADANIENT.NS', 'WIPRO.NS', 'SUNPHARMA.NS', 'ULTRACEMCO.NS', 'KOTAKBANK.NS', 'POWERGRID.NS', 'ASIANPAINT.NS']
+2026-02-18 11:16:53,640 [INFO] app.main: TradingEngine wired -- EventBus, ChannelManager, EMS, RiskManager active
+2026-02-18 11:16:53,640 [INFO] app.main: TradingService initialised (broker + socketio wired)
+2026-02-18 11:16:53,640 [INFO] app.services.trading_context: TradingContext factory initialised
+2026-02-18 11:16:53,640 [INFO] app.main: TradingContext factory initialised
+2026-02-18 11:16:53,640 [INFO] app.services.market_data_service: MarketDataService initialised  provider=SimulationProvider  mode=SIM
+2026-02-18 11:16:53,640 [INFO] app.services.portfolio_service: PortfolioService initialised
+2026-02-18 11:16:53,640 [INFO] app.services.execution_service: ExecutionService initialised
+2026-02-18 11:16:53,640 [INFO] app.main: Service layer initialised: MarketData, Portfolio, Execution
+2026-02-18 11:16:53,654 [INFO] app.utils.error_handler: Global error handlers registered
+2026-02-18 11:16:53,655 [INFO] app.main: Global error handlers + request logging registered
+2026-02-18 11:16:53,865 [INFO] app.ws.socket_server: WebSocket client connected

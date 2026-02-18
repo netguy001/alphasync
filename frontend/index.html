@@ -101,7 +101,8 @@
             <div id="engine-status-badge" class="engine-status-pill badge-idle">● Idle</div>
         </div>
         <div class="header-right">
-            <button id="theme-toggle" class="theme-toggle-btn header-theme-btn" title="Toggle light/dark theme">🌙</button>
+            <button id="theme-toggle" class="theme-toggle-btn header-theme-btn"
+                title="Toggle light/dark theme">🌙</button>
             <div class="user-dropdown">
                 <button id="btn-user-menu" class="user-menu-btn" title="Account">
                     <span class="user-avatar" id="user-avatar">U</span>
@@ -118,7 +119,8 @@
                     <div class="user-menu-section">
                         <div class="settings-group">
                             <label class="settings-label">Capital (₹)</label>
-                            <input type="number" id="settings-capital" class="settings-input" value="1000000" min="10000" step="100000">
+                            <input type="number" id="settings-capital" class="settings-input" value="1000000"
+                                min="10000" step="100000">
                             <div class="settings-btn-row">
                                 <button id="btn-modify-capital" class="settings-action-btn">Set Capital</button>
                                 <button id="btn-reset-capital" class="settings-action-btn warn">Reset</button>
@@ -128,11 +130,13 @@
                             <label class="settings-label">Risk Limits</label>
                             <div class="settings-row">
                                 <span>Max Exposure</span>
-                                <input type="number" id="settings-max-exposure" class="settings-input-sm" value="80" min="10" max="100"> %
+                                <input type="number" id="settings-max-exposure" class="settings-input-sm" value="80"
+                                    min="10" max="100"> %
                             </div>
                             <div class="settings-row">
                                 <span>Daily Loss Limit</span>
-                                <input type="number" id="settings-daily-loss" class="settings-input-sm" value="50000" min="1000" step="5000"> ₹
+                                <input type="number" id="settings-daily-loss" class="settings-input-sm" value="50000"
+                                    min="1000" step="5000"> ₹
                             </div>
                             <button id="btn-save-risk" class="settings-action-btn">Save Limits</button>
                         </div>
@@ -291,13 +295,15 @@
                 <div class="chart-body">
                     <div class="chart-tools-sidebar">
                         <button class="chart-tool-btn" id="tool-crosshair" title="Crosshair">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
                                 <line x1="12" y1="2" x2="12" y2="22" />
                                 <line x1="2" y1="12" x2="22" y2="12" />
                             </svg>
                         </button>
                         <button class="chart-tool-btn" id="tool-zoom-in" title="Zoom In">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
                                 <circle cx="11" cy="11" r="8" />
                                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
                                 <line x1="11" y1="8" x2="11" y2="14" />
@@ -305,17 +311,19 @@
                             </svg>
                         </button>
                         <button class="chart-tool-btn" id="tool-zoom-out" title="Zoom Out">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
                                 <circle cx="11" cy="11" r="8" />
                                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
                                 <line x1="8" y1="11" x2="14" y2="11" />
                             </svg>
                         </button>
                         <button class="chart-tool-btn" id="tool-reset" title="Reset Zoom">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.07-7.07l-1.41 1.41M6.34 17.66l-1.41 1.41M17.66 17.66l-1.41-1.41M6.34 6.34L4.93 4.93" />
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.07-7.07l-1.41 1.41M6.34 17.66l-1.41 1.41M17.66 17.66l-1.41-1.41M6.34 6.34L4.93 4.93" />
                             </svg>
-                        </button>
                         </button>
                         <button class="chart-tool-btn" id="tool-fit" title="Fit to Screen">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -418,6 +426,10 @@
                         </div>
 
                         <button id="btn-order" class="submit-btn buy">CONFIRM TRADE</button>
+                        <div id="order-est-value" class="order-est-value">
+                            <span class="est-label">Est. Value</span>
+                            <span class="est-amount">—</span>
+                        </div>
                         <div class="ord-msg" id="ord-msg"></div>
                     </div>
 
@@ -493,6 +505,49 @@
                         </div>
                     </details>
 
+                    <!-- Risk Panel — IDs consumed by riskPanel.js -->
+                    <details class="advanced-section" id="risk-section">
+                        <summary class="advanced-toggle">Risk Monitor</summary>
+                        <div class="advanced-content">
+                            <div class="risk-row">
+                                <span class="risk-label">Drawdown</span>
+                                <span class="risk-value" id="risk-drawdown">0.00%</span>
+                            </div>
+                            <div class="funds-utilization" style="margin:4px 0">
+                                <div class="utilization-bar-bg">
+                                    <div class="utilization-bar-fill" id="risk-dd-bar" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <div class="risk-row">
+                                <span class="risk-label">VaR 95</span>
+                                <span class="risk-value" id="risk-var">₹0</span>
+                            </div>
+                            <div class="risk-row">
+                                <span class="risk-label">Exposure</span>
+                                <span class="risk-value" id="risk-exposure">0.00%</span>
+                            </div>
+                            <div class="funds-utilization" style="margin:4px 0">
+                                <div class="utilization-bar-bg">
+                                    <div class="utilization-bar-fill" id="risk-exp-bar" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <div class="risk-row">
+                                <span class="risk-label">Open Positions</span>
+                                <span class="risk-value" id="risk-positions">0</span>
+                            </div>
+                            <div class="risk-row">
+                                <span class="risk-label">Daily P&amp;L</span>
+                                <span class="risk-value" id="risk-daily-pnl">₹0</span>
+                            </div>
+                            <div class="risk-row">
+                                <span class="risk-label">Circuit Breaker</span>
+                                <span class="risk-value risk-cb-normal" id="risk-circuit-breaker">✓ Normal</span>
+                            </div>
+                            <div id="risk-alerts" class="risk-alerts-mini"></div>
+                            <div id="risk-heatmap" class="risk-heatmap-mini"></div>
+                        </div>
+                    </details>
+
                     <!-- Collapsible Market Depth -->
                     <details class="advanced-section depth-collapsible" id="depth-section">
                         <summary class="advanced-toggle">
@@ -524,7 +579,8 @@
             </div>
 
             <!-- BOTTOM PANEL (tabbed) -->
-            <div class="bottom-panel">
+            <div id="bottom-drag-handle" class="bottom-drag-handle"></div>
+            <div class="bottom-panel" id="bottom-panel">
                 <div class="bottom-tabs tab-bar">
                     <div class="tab active" data-tab="positions">Positions <span class="tcnt" id="cnt-pos">0</span>
                     </div>
@@ -623,12 +679,48 @@
                                     <div class="perf-stat-label">Profit Factor</div>
                                     <div class="perf-stat-value" id="perf-pf">—</div>
                                 </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Sharpe</div>
+                                    <div class="perf-stat-value" id="metric-sharpe">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Sortino</div>
+                                    <div class="perf-stat-value" id="metric-sortino">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Calmar</div>
+                                    <div class="perf-stat-value" id="metric-calmar">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Expectancy</div>
+                                    <div class="perf-stat-value" id="metric-expectancy">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Avg Win</div>
+                                    <div class="perf-stat-value" id="metric-avg-win">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Avg Loss</div>
+                                    <div class="perf-stat-value" id="metric-avg-loss">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">Total Trades</div>
+                                    <div class="perf-stat-value" id="metric-trades">—</div>
+                                </div>
+                                <div class="perf-metric-card">
+                                    <div class="perf-stat-label">CAGR</div>
+                                    <div class="perf-stat-value" id="metric-cagr">—</div>
+                                </div>
                             </div>
                             <div class="perf-chart-section">
                                 <div class="perf-chart-label">Equity Curve</div>
-                                <canvas id="perf-equity-chart" class="perf-canvas" width="400" height="80"></canvas>
+                                <canvas id="equity-canvas" class="perf-canvas" width="400" height="80"></canvas>
                             </div>
-                            <div class="perf-sparkline-section">
+                            <div class="perf-chart-section">
+                                <div class="perf-chart-label">Drawdown</div>
+                                <canvas id="drawdown-canvas" class="perf-canvas" width="400" height="50"></canvas>
+                            </div>
+                            <div class="perf-sparkline-section" style="display:none">
                                 <div class="sparkline-container">
                                     <canvas id="equity-mini-chart" class="sparkline" width="55" height="18"></canvas>
                                 </div>
@@ -701,6 +793,11 @@
     <!-- ===== TOAST CONTAINER ===== -->
     <div id="toast-container" class="toast-container"></div>
 
+    <script src="/static/websocket.js"></script>
+    <script src="/static/chart.js"></script>
+    <script src="/static/orderbook.js"></script>
+    <script src="/static/riskPanel.js"></script>
+    <script src="/static/analytics.js"></script>
     <script src="/static/app.js"></script>
 </body>
 

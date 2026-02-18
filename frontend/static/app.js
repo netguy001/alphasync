@@ -83,6 +83,7 @@ const SYMBOLS = [
 ];
 const firstPrice = {};              // for change % calc
 let tradingLocked = false;          // risk kill-switch state
+let chartMarkers = [];              // persistent markers array (TradingView v4 has no .markers() getter)
 
 // ── DOM ─────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -329,7 +330,9 @@ function resetChartData() {
     candleData = [];
     volumeData = [];
     pendingTicks = [];
+    chartMarkers = [];
     candleSeries.setData([]);
+    candleSeries.setMarkers([]);
     volumeSeries.setData([]);
     getOrCreateSma(); sma20.setData([]); sma50.setData([]);
     if (ema12) { ema12.setData([]); ema26.setData([]); }
@@ -423,6 +426,7 @@ function buildWatchlist() {
         row.innerHTML = `
             <span class="wl-sym">${short}<span class="wl-exchange">NSE</span></span>
             <div class="wl-right">
+                <canvas class="wl-spark" id="wl-sp-${short}" width="40" height="18"></canvas>
                 <span class="wl-price" id="wl-p-${short}">—</span>
                 <span class="wl-chg" id="wl-c-${short}"></span>
             </div>
@@ -459,7 +463,7 @@ const POPULAR_SYMBOLS = ['RELIANCE.NS', 'TCS.NS', 'HDFCBANK.NS', 'INFY.NS', 'ICI
 
 function buildTickerTape() {
     const track = document.getElementById('ticker-tape-track');
-    if (!track) return;
+    if (!track || track.children.length > 0) return; // Already built — prevent duplicate rebuild
     track.innerHTML = '';
     // Create items twice for seamless looping
     for (let copy = 0; copy < 2; copy++) {
@@ -798,6 +802,7 @@ function connectSocket() {
 
     socket.on('connect', () => {
         reconnectCount++;
+        if (connBadge) connBadge.style.display = 'flex';
         connBadge.className = 'market-status connected';
         connBadge.innerHTML = '<div class="status-dot"></div><span>Connected</span>';
         const banner = document.getElementById('disconnect-banner');
@@ -810,6 +815,7 @@ function connectSocket() {
     });
 
     socket.on('disconnect', () => {
+        if (connBadge) connBadge.style.display = 'flex';
         connBadge.className = 'market-status disconnected';
         connBadge.innerHTML = '<div class="status-dot"></div><span>Offline</span>';
         const banner = document.getElementById('disconnect-banner');
@@ -887,10 +893,9 @@ function connectSocket() {
                 chLtp.classList.remove('flash-up', 'flash-down');
                 void chLtp.offsetWidth;
                 chLtp.classList.add(flashCls);
-                chLtp.addEventListener('animationend', function handler() {
+                chLtp.addEventListener('animationend', function () {
                     chLtp.classList.remove('flash-up', 'flash-down');
-                    chLtp.removeEventListener('animationend', handler);
-                });
+                }, { once: true });
             }
 
             // Change from first candle open
@@ -960,9 +965,9 @@ function connectSocket() {
         pnlTotal.textContent = formatINR(tot);
         pnlTotal.style.color = pnlColor(tot);
         pnlReal.textContent = formatINR(pnl.realised_pnl || 0);
-        pnlReal.style.color = pnlColor(pnl.realised_pnl);
+        pnlReal.style.color = pnlColor(pnl.realised_pnl || 0);
         pnlUnreal.textContent = formatINR(pnl.unrealised_pnl || 0);
-        pnlUnreal.style.color = pnlColor(pnl.unrealised_pnl);
+        pnlUnreal.style.color = pnlColor(pnl.unrealised_pnl || 0);
         pnlCap.textContent = formatINR(pnl.capital || 0);
         pnlTrades.textContent = pnl.trade_count || orderList.filter(o => o.status === 'FILLED').length;
         // Update topbar equity chip on every PnL update
@@ -983,13 +988,15 @@ function connectSocket() {
         if (sig.symbol === selectedSymbol && candleData.length > 0) {
             const last = candleData[candleData.length - 1];
             const isBuy = sig.side === 'BUY' || sig.action === 'BUY';
-            candleSeries.setMarkers([...(candleSeries.markers ? candleSeries.markers() : []), {
+            chartMarkers.push({
                 time: last.time,
                 position: isBuy ? 'belowBar' : 'aboveBar',
                 color: isBuy ? '#0ecb81' : '#f6465d',
                 shape: isBuy ? 'arrowUp' : 'arrowDown',
                 text: (sig.side || sig.action || '') + ' ' + n(sig.price || 0, 0),
-            }]);
+            });
+            chartMarkers.sort((a, b) => a.time - b.time);
+            candleSeries.setMarkers(chartMarkers);
         }
     });
 
@@ -1010,28 +1017,66 @@ function connectSocket() {
         stMl.style.color = st.use_ml ? 'var(--green)' : 'var(--text2)';
         updateEngineButtons(engineState);
     });
-// ═══════════════════════════════════════════════════════════
-//  CHART TOOLS SIDEBAR BUTTONS
-// ═══════════════════════════════════════════════════════════
-const toolBtns = [
-    { id: 'tool-crosshair', action: () => chart.applyOptions({ crosshair: { mode: LightweightCharts.CrosshairMode.Normal } }) },
-    { id: 'tool-zoom-in', action: () => chart.timeScale().applyOptions({ barSpacing: Math.min(chart.timeScale().options().barSpacing + 2, 50) }) },
-    { id: 'tool-zoom-out', action: () => chart.timeScale().applyOptions({ barSpacing: Math.max(chart.timeScale().options().barSpacing - 2, 2) }) },
-    { id: 'tool-reset', action: () => chart.timeScale().fitContent() }
-];
-toolBtns.forEach(({ id, action }) => {
-    const btn = document.getElementById(id);
-    if (btn) {
-        btn.addEventListener('click', () => {
-            toolBtns.forEach(({ id: tid }) => {
-                const b = document.getElementById(tid);
-                if (b) b.classList.remove('active');
+    // ═══════════════════════════════════════════════════════════
+    //  CHART TOOLS SIDEBAR BUTTONS
+    // ═══════════════════════════════════════════════════════════
+    const toolBtns = [
+        { id: 'tool-crosshair', action: () => chart.applyOptions({ crosshair: { mode: LightweightCharts.CrosshairMode.Normal } }) },
+        {
+            id: 'tool-zoom-in', action: () => {
+                const cur = chart.timeScale().options().barSpacing || 10;
+                chart.timeScale().applyOptions({ barSpacing: Math.min(cur + 3, 50) });
+            }
+        },
+        {
+            id: 'tool-zoom-out', action: () => {
+                const cur = chart.timeScale().options().barSpacing || 10;
+                chart.timeScale().applyOptions({ barSpacing: Math.max(cur - 3, 2) });
+            }
+        },
+        { id: 'tool-reset', action: () => chart.timeScale().fitContent() },
+        { id: 'tool-fit', action: () => chart.timeScale().fitContent() },
+        {
+            id: 'tool-screenshot', action: () => {
+                try {
+                    const canvas = chartEl.querySelector('canvas');
+                    if (!canvas) return;
+                    const link = document.createElement('a');
+                    link.download = 'alphasync-' + selectedSymbol.replace('.NS', '') + '-' + Date.now() + '.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('Chart saved', 'success');
+                } catch (e) { showToast('Screenshot failed', 'error'); }
+            }
+        },
+        {
+            id: 'tool-fullscreen', action: () => {
+                const panel = document.querySelector('.chart-panel');
+                if (!panel) return;
+                if (!document.fullscreenElement) {
+                    panel.requestFullscreen().catch(() => { });
+                } else {
+                    document.exitFullscreen().catch(() => { });
+                }
+            }
+        },
+    ];
+    toolBtns.forEach(({ id, action }) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+            btn.addEventListener('click', () => {
+                // Only toggle active state on mode buttons (not action buttons)
+                if (id === 'tool-crosshair') {
+                    toolBtns.forEach(({ id: tid }) => {
+                        const b = document.getElementById(tid);
+                        if (b) b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                }
+                action();
             });
-            btn.classList.add('active');
-            action();
-        });
-    }
-});
+        }
+    });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1251,7 +1296,12 @@ function addSignalRow(sig) {
     const empty = signalLog.querySelector('.empty');
     if (empty) empty.remove();
     const row = document.createElement('div');
-    row.className = 'sig-row';
+    row.className = 'sig-row signal-entry';
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => {
+        if (sig.symbol && sig.symbol !== selectedSymbol) selectSymbol(sig.symbol);
+        if (chart) chart.timeScale().scrollToRealTime();
+    });
     const dir = sig.side || sig.action || '—';
     row.innerHTML = `
         <span class="sig-time">${shortTime(sig.timestamp || new Date().toISOString())}</span>
@@ -1259,6 +1309,14 @@ function addSignalRow(sig) {
         <span class="sig-dir ${dir === 'BUY' ? 'side-buy' : 'side-sell'}">${dir}</span>
         <span class="sig-price">${n(sig.price || 0)}</span>
         <span class="sig-strat">${sig.strategy || '—'}</span>`;
+    // UPGRADE-007: click signal row to jump to that symbol on the chart
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => {
+        if (sig.symbol && sig.symbol !== selectedSymbol) selectSymbol(sig.symbol);
+        if (typeof chart !== 'undefined' && chart) {
+            setTimeout(() => chart.timeScale().scrollToRealTime(), 150);
+        }
+    });
     signalLog.prepend(row);
     while (signalLog.children.length > MAX_SIGNALS) signalLog.lastChild.remove();
 }
@@ -1305,13 +1363,27 @@ $('of-type').addEventListener('change', function () {
     else row.classList.remove('show');
 });
 
+// Live estimated order value updater
+function updateEstOrderValue() {
+    const el = document.getElementById('order-est-value');
+    if (!el) return;
+    const qty = parseInt($('of-qty')?.value || 0, 10);
+    const sym = $('of-sym')?.value || selectedSymbol;
+    const ltp = watchData[sym]?.price || parseFloat($('of-price')?.value) || 0;
+    const val = qty * ltp;
+    el.textContent = val > 0 ? 'Est. Value: ' + formatINR(val) : '';
+}
+
 // Qty preset buttons
 document.querySelectorAll('.qty-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         const qtyInput = $('of-qty');
         if (qtyInput) qtyInput.value = btn.dataset.qty;
+        updateEstOrderValue();
     });
 });
+const qtyInput = $('of-qty');
+if (qtyInput) qtyInput.addEventListener('input', updateEstOrderValue);
 
 // Order type buttons (sync with hidden select)
 document.querySelectorAll('.order-type-btn').forEach(btn => {
@@ -1456,9 +1528,13 @@ function showUserInfo(username) {
     const el = document.getElementById('user-info');
     const nm = document.getElementById('user-name');
     const sbUser = document.getElementById('sb-user');
+    const avatar = document.getElementById('user-avatar');
+    const menuName = document.getElementById('user-menu-name');
     if (el) el.style.display = 'inline-flex';
     if (nm) nm.textContent = username || '';
     if (sbUser) sbUser.textContent = username || '';
+    if (avatar && username) avatar.textContent = username[0].toUpperCase();
+    if (menuName && username) menuName.textContent = username;
 }
 
 // Auth tab switching
@@ -1779,6 +1855,8 @@ async function startApp() {
     appStarted = true;
 
     buildWatchlist();
+    const ofSymDispInit = document.getElementById('of-sym-display');
+    if (ofSymDispInit) ofSymDispInit.textContent = selectedSymbol.replace('.NS', '');
     updateOrderBtn();
 
     // 1. Show loading state and fetch persistent candles from DB
@@ -1906,10 +1984,9 @@ function flashWatchlistPrice(sym, newPrice, oldPrice) {
     void pEl.offsetWidth;
     pEl.classList.add(cls);
     // Clean up class after animation ends
-    pEl.addEventListener('animationend', function handler() {
+    pEl.addEventListener('animationend', function () {
         pEl.classList.remove('flash-up', 'flash-down');
-        pEl.removeEventListener('animationend', handler);
-    });
+    }, { once: true });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -2136,9 +2213,9 @@ async function fetchRiskDashboard() {
             pnlTotal.textContent = formatINR(tot);
             pnlTotal.style.color = pnlColor(tot);
             pnlReal.textContent = formatINR(pnl.realised_pnl || 0);
-            pnlReal.style.color = pnlColor(pnl.realised_pnl);
+            pnlReal.style.color = pnlColor(pnl.realised_pnl || 0);
             pnlUnreal.textContent = formatINR(pnl.unrealised_pnl || 0);
-            pnlUnreal.style.color = pnlColor(pnl.unrealised_pnl);
+            pnlUnreal.style.color = pnlColor(pnl.unrealised_pnl || 0);
             pnlCap.textContent = formatINR(pnl.capital || 0);
             if (pnl.trade_count > 0) pnlTrades.textContent = pnl.trade_count;
 
@@ -2315,8 +2392,9 @@ function applyRiskState(riskState) {
             if (typeof chart !== 'undefined' && chart && chart.timeScale) {
                 chart.timeScale().fitContent();
             }
+            resizeChart();
             window.dispatchEvent(new Event('resize'));
-        }, 300);
+        }, 320);
     }
 
     btn.addEventListener('click', function () {
@@ -2480,7 +2558,7 @@ function applyRiskState(riskState) {
     const exportOrdersBtn = document.getElementById('btn-export-orders');
     if (exportOrdersBtn) {
         exportOrdersBtn.addEventListener('click', function () {
-            window.open(V2 + '/export/trades', '_blank');
+            window.open(V2 + '/export/orders', '_blank');
         });
     }
 
@@ -2534,8 +2612,8 @@ init();
         });
     });
 
-    // Initial position
-    setTimeout(moveIndicator, 100);
+    // Initial position — double rAF ensures layout is stable
+    requestAnimationFrame(() => requestAnimationFrame(moveIndicator));
     window.addEventListener('resize', moveIndicator);
 })();
 
@@ -2588,3 +2666,55 @@ init();
         observer.observe(el, { characterData: true, childList: true, subtree: true });
     });
 })();
+
+
+// ═══════════════════════════════════════════════════════════
+//  UPGRADE-006: Bottom Panel Resize Drag Handle
+// ═══════════════════════════════════════════════════════════
+(function initBottomPanelResize() {
+    const handle = document.getElementById('bottom-drag-handle');
+    const panel = document.getElementById('bottom-panel');
+    if (!handle || !panel) return;
+
+    const STORAGE_KEY = 'alphasync-bottom-height';
+    const MIN_H = 120, MAX_H = 480;
+
+    // Restore saved height
+    const saved = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+    if (saved && saved >= MIN_H && saved <= MAX_H) {
+        panel.style.height = saved + 'px';
+    }
+
+    let dragging = false, startY = 0, startH = 0;
+
+    handle.addEventListener('mousedown', e => {
+        dragging = true;
+        startY = e.clientY;
+        startH = panel.offsetHeight;
+        handle.classList.add('dragging');
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const delta = startY - e.clientY; // dragging up = increase height
+        const newH = Math.min(MAX_H, Math.max(MIN_H, startH + delta));
+        panel.style.height = newH + 'px';
+        if (typeof resizeChart === 'function') resizeChart();
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        handle.classList.remove('dragging');
+        document.body.style.userSelect = '';
+        localStorage.setItem(STORAGE_KEY, panel.offsetHeight);
+    });
+})();
+
+// ── Analytics auto-refresh (safe addition — no backend changes) ──
+// Starts the 10s polling loop defined in analytics.js once the page is ready.
+if (typeof AnalyticsManager !== 'undefined' && AnalyticsManager.startAutoRefresh) {
+    AnalyticsManager.startAutoRefresh('');
+}

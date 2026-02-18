@@ -32,6 +32,13 @@ const AnalyticsManager = (() => {
     // ── Performance Metrics Display ─────────────────────────
 
     function updateMetrics(metrics) {
+        // BUG-008: target perf-* IDs (visible) AND metric-* IDs (compatibility)
+        // Primary visible IDs
+        _setText('perf-winrate', formatPct(metrics.win_rate || 0));
+        _setText('perf-maxdd', formatPct(metrics.max_drawdown_pct || 0));
+        _setText('perf-pf', (metrics.profit_factor || 0).toFixed(2));
+        _setText('perf-rr', (metrics.payoff_ratio || 0).toFixed(2));
+        // Extended metric IDs (also in HTML)
         _setText('metric-sharpe', (metrics.sharpe_ratio || 0).toFixed(3));
         _setText('metric-sortino', (metrics.sortino_ratio || 0).toFixed(3));
         _setText('metric-calmar', (metrics.calmar_ratio || 0).toFixed(3));
@@ -47,8 +54,10 @@ const AnalyticsManager = (() => {
 
         // Color code
         _colorize('metric-sharpe', metrics.sharpe_ratio);
+        _colorize('perf-winrate', (metrics.win_rate || 0) - 50);
         _colorize('metric-winrate', (metrics.win_rate || 0) - 50);
         _colorize('metric-profit-factor', (metrics.profit_factor || 0) - 1);
+        _colorize('perf-pf', (metrics.profit_factor || 0) - 1);
     }
 
     // ── PnL Summary Panel ───────────────────────────────────
