@@ -13358,3 +13358,7 @@ TypeError: TradingService.get_orders() got an unexpected keyword argument 'statu
 2026-02-18 11:16:53,654 [INFO] app.utils.error_handler: Global error handlers registered
 2026-02-18 11:16:53,655 [INFO] app.main: Global error handlers + request logging registered
 2026-02-18 11:16:53,865 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:22:01,106 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:22:01,910 [INFO] app.ws.socket_server: WebSocket client connected
+2026-02-18 11:44:25,452 [INFO] app.ws.socket_server: WebSocket client disconnected
+2026-02-18 11:44:26,473 [INFO] app.ws.socket_server: WebSocket client connected
